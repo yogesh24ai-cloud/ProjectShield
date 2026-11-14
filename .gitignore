@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+
+# Virtual environments
+.venv/
+.venv-linux/
+venv/
+env/
+
+# Machine Learning
+*.pkl
+*.joblib
+
+# Environment variables and secrets
+.env
+.env.*
+
+# VS Code
+.vscode/
+
+# System files
+.DS_Store
+Thumbs.db
