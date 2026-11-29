@@ -12,7 +12,7 @@ env/
 
 # Machine Learning
 *.pkl
-*.joblib
+!models/projectshield_best_model.joblib
 
 # Environment variables and secrets
 .env
