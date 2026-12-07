@@ -52,21 +52,37 @@ connections to port 5001 through the computer's firewall.
 
 ## Production Android release
 
-Release builds must be configured with an HTTPS backend:
+Set `API_BASE_URL` to the actual production HTTPS API base URL. Release mode
+rejects HTTP, localhost, loopback, and the Android emulator host `10.0.2.2`.
+The development defaults therefore cannot be used as release endpoints.
 
 ```powershell
 Set-Location .\frontend
-flutter build apk --release --dart-define=API_BASE_URL=https://your-api-host
+$ApiBaseUrl = Read-Host "Production HTTPS API base URL"
+if ($ApiBaseUrl -notmatch '^https://') { throw "API_BASE_URL must use HTTPS." }
+flutter build apk --release "--dart-define=API_BASE_URL=$ApiBaseUrl"
 ```
 
-The app refuses to start in release mode without an HTTPS API URL. Release
-signing uses a private `frontend\android\key.properties` file (ignored by Git)
-and a private keystore. Create the keystore outside the repository, then set
-`storeFile`, `storePassword`, `keyAlias`, and `keyPassword` in that properties
-file. Never commit or share the keystore or its passwords. Without that file,
-Gradle does not sign a release with the debug key. Configure a stable
-`PROJECTSHIELD_SECRET_KEY` on the backend before deployment so access tokens
-remain valid across restarts.
+Release signing uses a private `frontend\android\key.properties` file (ignored
+by Git) and a private keystore. Create the keystore outside the repository:
+
+```powershell
+keytool -genkeypair -v -keystore "$env:USERPROFILE\projectshield-upload.jks" -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias projectshield-upload
+```
+
+Create `frontend\android\key.properties` with `storeFile` (an absolute path or
+a path relative to `frontend\android`), `storePassword`, `keyAlias`, and
+`keyPassword`. Gradle refuses release APK packaging unless all values and the
+keystore exist; it never falls back to the debug key. Never commit or share
+the properties file, keystore, or passwords. Configure a stable
+`PROJECTSHIELD_SECRET_KEY` on the backend so access tokens remain valid across
+restarts.
+
+The APK output path is
+`frontend\build\app\outputs\flutter-apk\app-release.apk`. Install it from the
+`frontend` directory with `adb install -r .\build\app\outputs\flutter-apk\app-release.apk`,
+then verify login, project loading, and report viewing against the production
+backend.
 
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,

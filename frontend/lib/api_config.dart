@@ -7,6 +7,12 @@ class ApiConfig {
   );
 
   static String get baseUrl {
+    if (kReleaseMode && !hasProductionUrl) {
+      throw StateError(
+        'Release mode requires a public HTTPS API_BASE_URL.',
+      );
+    }
+
     if (configuredBaseUrl.isNotEmpty) {
       return configuredBaseUrl.replaceFirst(RegExp(r'/$'), '');
     }
@@ -18,11 +24,43 @@ class ApiConfig {
   }
 
   static bool get hasProductionUrl {
-    final uri = Uri.tryParse(configuredBaseUrl);
-    return uri != null &&
-        uri.scheme == 'https' &&
-        uri.host.isNotEmpty &&
-        uri.host != 'localhost' &&
-        uri.host != '127.0.0.1';
+    return isProductionUrl(configuredBaseUrl);
+  }
+
+  static bool isProductionUrl(String value) {
+    final uri = Uri.tryParse(value.trim());
+    if (uri == null ||
+        uri.scheme.toLowerCase() != 'https' ||
+        !uri.hasAuthority ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment) {
+      return false;
+    }
+
+    final host = uri.host
+        .toLowerCase()
+        .replaceFirst(RegExp(r'^\['), '')
+        .replaceFirst(RegExp(r'\]$'), '')
+        .replaceFirst(RegExp(r'\.$'), '');
+
+    final isNumericLoopback =
+        RegExp(r'^\d+(?:\.\d+){0,3}$').hasMatch(host) &&
+            int.tryParse(host.split('.').first) == 127;
+
+    return host != 'localhost' &&
+        !host.endsWith('.localhost') &&
+        host != '10.0.2.2' &&
+        host != '0.0.0.0' &&
+        host != '::' &&
+        host != '::1' &&
+        host != '0:0:0:0:0:0:0:0' &&
+        host != '0:0:0:0:0:0:0:1' &&
+        !isNumericLoopback &&
+        !(RegExp(r'^\d+$').hasMatch(host) &&
+            (int.tryParse(host) ?? 0) >= 0x7f000000 &&
+            (int.tryParse(host) ?? 0) <= 0x7fffffff) &&
+        !host.startsWith('::ffff:127.');
   }
 }
