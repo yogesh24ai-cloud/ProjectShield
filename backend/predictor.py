@@ -1,7 +1,12 @@
 import joblib
 import pandas as pd
+from pathlib import Path
 
-MODEL_PATH = "models/projectshield_best_model.joblib"
+MODEL_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "models"
+    / "projectshield_best_model.joblib"
+)
 
 # Load the trained model
 model = joblib.load(MODEL_PATH)

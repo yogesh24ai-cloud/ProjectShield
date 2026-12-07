@@ -17,10 +17,20 @@ env/
 # Environment variables and secrets
 .env
 .env.*
+frontend/android/key.properties
+*.jks
+*.keystore
+backups/
 
 # VS Code
 .vscode/
+.idea/
 
 # System files
 .DS_Store
 Thumbs.db
+# Local ProjectShield database
+instance/
+*.db
+*.sqlite
+*.sqlite3

@@ -1,13 +1,50 @@
 
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     as flutter_l10n;
 import 'package:fl_chart/fl_chart.dart';
+
 import 'project_form_screen.dart';
+import 'projects_screen.dart';
+import 'auth_gate.dart';
+import 'api_config.dart';
 
 void main() {
+  if (kReleaseMode && !ApiConfig.hasProductionUrl) {
+    runApp(const _ReleaseConfigurationRequiredApp());
+    return;
+  }
+
   runApp(const ProjectShieldApp());
 }
+
+class _ReleaseConfigurationRequiredApp extends StatelessWidget {
+  const _ReleaseConfigurationRequiredApp();
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'ProjectShield requires an HTTPS production API URL. '
+              'Build with --dart-define=API_BASE_URL=https://your-api-host.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================
+// PROJECTSHIELD THEME
+// ============================================================
 
 const navy = Color(0xFF14243A);
 const background = Color(0xFFF5F6F3);
@@ -16,6 +53,10 @@ const blue = Color(0xFF4169A8);
 const orange = Color(0xFFD58A35);
 const green = Color(0xFF39836B);
 const red = Color(0xFFC75D57);
+
+// ============================================================
+// APPLICATION
+// ============================================================
 
 class ProjectShieldApp extends StatelessWidget {
   const ProjectShieldApp({super.key});
@@ -29,20 +70,37 @@ class ProjectShieldApp extends StatelessWidget {
         useMaterial3: true,
         scaffoldBackgroundColor: background,
         fontFamily: 'Roboto',
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: navy,
+          primary: navy,
+        ),
       ),
       localizationsDelegates: const [
-        flutter_l10n.GlobalMaterialLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
         flutter_l10n.GlobalWidgetsLocalizations.delegate,
-        flutter_l10n.GlobalCupertinoLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: const [Locale('en')],
-      home: const Dashboard(),
+      supportedLocales: const [
+        Locale('en'),
+      ],
+      home: const AuthGate(),
     );
   }
 }
 
+// ============================================================
+// DASHBOARD
+// ============================================================
+
 class Dashboard extends StatefulWidget {
-  const Dashboard({super.key});
+  final Map<String, dynamic> user;
+  final VoidCallback onLogout;
+
+  const Dashboard({
+    super.key,
+    required this.user,
+    required this.onLogout,
+  });
 
   @override
   State<Dashboard> createState() => _DashboardState();
@@ -57,6 +115,7 @@ class _DashboardState extends State<Dashboard> {
 
   Map<String, dynamic>? _latestProjectData;
   String? _latestRisk;
+  bool _showHistoricalInsights = false;
 
   int get _totalPredictions =>
       _riskCounts.values.fold(0, (sum, value) => sum + value);
@@ -112,6 +171,19 @@ class _DashboardState extends State<Dashboard> {
     _recordPrediction(outcome);
   }
 
+  // ==========================================================
+  // OPEN MY PROJECTS
+  // ==========================================================
+
+  void _openMyProjects() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const ProjectsScreen(),
+      ),
+    );
+  }
+
   Color _latestRiskColor() {
     switch (_latestRisk) {
       case 'high':
@@ -148,21 +220,17 @@ class _DashboardState extends State<Dashboard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // ==================================================
               // BRAND HEADER
+              // ==================================================
+
               Row(
                 children: [
-                  Container(
+                  Image.asset(
+                    'assets/projectshield_mark.png',
                     width: 43,
                     height: 43,
-                    decoration: BoxDecoration(
-                      color: navy,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.shield_outlined,
-                      color: Colors.white,
-                      size: 25,
-                    ),
+                    fit: BoxFit.contain,
                   ),
                   const SizedBox(width: 11),
                   const Column(
@@ -188,15 +256,72 @@ class _DashboardState extends State<Dashboard> {
                     ],
                   ),
                   const Spacer(),
-                  const Icon(
-                    Icons.account_circle_outlined,
-                    size: 29,
-                    color: navy,
+
+                  // USER PROFILE AND LOGOUT
+
+                  PopupMenuButton<String>(
+                    icon: const Icon(
+                      Icons.account_circle_outlined,
+                      size: 29,
+                      color: navy,
+                    ),
+                    onSelected: (value) {
+                      if (value == 'logout') {
+                        _confirmLogout();
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem<String>(
+                        enabled: false,
+                        child: SizedBox(
+                          width: 170,
+                          child: Text(
+                            widget.user['full_name']?.toString() ??
+                                'User',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: navy,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const PopupMenuItem<String>(
+                        enabled: false,
+                        child: Text(
+                          'ProjectShield account',
+                          style: TextStyle(
+                            color: muted,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                      const PopupMenuDivider(),
+                      const PopupMenuItem<String>(
+                        value: 'logout',
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.logout,
+                              size: 19,
+                              color: red,
+                            ),
+                            SizedBox(width: 10),
+                            Text('Logout'),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
 
               const SizedBox(height: 32),
+
+              // ==================================================
+              // OVERVIEW
+              // ==================================================
 
               const Text(
                 'OVERVIEW',
@@ -207,6 +332,7 @@ class _DashboardState extends State<Dashboard> {
                   letterSpacing: 2,
                 ),
               ),
+
               const SizedBox(height: 7),
 
               const Text(
@@ -218,16 +344,24 @@ class _DashboardState extends State<Dashboard> {
                   letterSpacing: -0.7,
                 ),
               ),
+
               const SizedBox(height: 5),
 
-              const Text(
+              Text(
+                'Welcome, ${widget.user['full_name'] ?? 'User'}. '
                 'Understand risks. Stay ahead of failure.',
-                style: TextStyle(color: muted, fontSize: 13),
+                style: const TextStyle(
+                  color: muted,
+                  fontSize: 13,
+                ),
               ),
 
               const SizedBox(height: 25),
 
-              // START PROJECT ANALYSIS
+              // ==================================================
+              // ANALYSE PROJECT BUTTON
+              // ==================================================
+
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
@@ -245,9 +379,35 @@ class _DashboardState extends State<Dashboard> {
                 ),
               ),
 
+              const SizedBox(height: 12),
+
+              // ==================================================
+              // MY PROJECTS BUTTON
+              // ==================================================
+
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _openMyProjects,
+                  icon: const Icon(Icons.folder_copy_outlined),
+                  label: const Text('My Projects'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: navy,
+                    side: const BorderSide(color: navy),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+
               const SizedBox(height: 25),
 
+              // ==================================================
               // PROJECT HEALTH PANEL
+              // ==================================================
+
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(21),
@@ -276,7 +436,9 @@ class _DashboardState extends State<Dashboard> {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: _latestRiskColor().withValues(alpha: 0.18),
+                            color: _latestRiskColor().withValues(
+                              alpha: 0.18,
+                            ),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
@@ -290,7 +452,9 @@ class _DashboardState extends State<Dashboard> {
                         ),
                       ],
                     ),
+
                     const SizedBox(height: 24),
+
                     Text(
                       _latestRiskHeading(),
                       style: const TextStyle(
@@ -299,7 +463,9 @@ class _DashboardState extends State<Dashboard> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+
                     const SizedBox(height: 8),
+
                     Text(
                       _latestRisk == null
                           ? 'Submit a project to see its individual ML risk assessment.'
@@ -310,9 +476,13 @@ class _DashboardState extends State<Dashboard> {
                         fontSize: 13,
                       ),
                     ),
+
                     const SizedBox(height: 23),
+
                     Container(height: 1, color: Colors.white24),
+
                     const SizedBox(height: 16),
+
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -334,14 +504,20 @@ class _DashboardState extends State<Dashboard> {
                 ),
               ),
 
+              // ==================================================
               // LATEST PROJECT SNAPSHOT
+              // ==================================================
+
               if (_latestProjectData != null) ...[
                 const SizedBox(height: 28),
+
                 const _SectionHeading(
                   title: 'Latest project snapshot',
                   subtitle: 'Details from the most recently analysed project',
                 ),
+
                 const SizedBox(height: 15),
+
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(19),
@@ -381,11 +557,15 @@ class _DashboardState extends State<Dashboard> {
 
               const SizedBox(height: 28),
 
+              // ==================================================
               // RISK DISTRIBUTION
+              // ==================================================
+
               const _SectionHeading(
                 title: 'Risk assessment',
                 subtitle: 'Project risk classification',
               ),
+
               const SizedBox(height: 15),
 
               Container(
@@ -417,7 +597,9 @@ class _DashboardState extends State<Dashboard> {
                         ),
                       ],
                     ),
+
                     const SizedBox(height: 20),
+
                     SizedBox(
                       height: 190,
                       child: PieChart(
@@ -459,28 +641,36 @@ class _DashboardState extends State<Dashboard> {
                         ),
                       ),
                     ),
+
                     const SizedBox(height: 21),
+
                     _RiskRow(
                       color: green,
                       title: 'Low risk',
                       value:
                           '${_riskPercentage('low').toStringAsFixed(2)}%',
                     ),
+
                     const SizedBox(height: 13),
+
                     _RiskRow(
                       color: orange,
                       title: 'Medium risk',
                       value:
                           '${_riskPercentage('medium').toStringAsFixed(2)}%',
                     ),
+
                     const SizedBox(height: 13),
+
                     _RiskRow(
                       color: red,
                       title: 'High risk',
                       value:
                           '${_riskPercentage('high').toStringAsFixed(2)}%',
                     ),
+
                     const SizedBox(height: 12),
+
                     Text(
                       _totalPredictions == 0
                           ? 'Showing the original dataset distribution. Live predictions will replace these values during this app session.'
@@ -495,13 +685,42 @@ class _DashboardState extends State<Dashboard> {
                 ),
               ),
 
-              const SizedBox(height: 28),
+              Card(
+                margin: EdgeInsets.zero,
+                child: ListTile(
+                  title: const Text(
+                    'Historical risk insights',
+                    style: TextStyle(
+                      color: navy,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: const Text(
+                    'Dataset averages, not measurements from this project.',
+                  ),
+                  trailing: Icon(
+                    _showHistoricalInsights
+                        ? Icons.expand_less
+                        : Icons.expand_more,
+                    color: navy,
+                  ),
+                  onTap: () => setState(
+                    () => _showHistoricalInsights = !_showHistoricalInsights,
+                  ),
+                ),
+              ),
+              if (_showHistoricalInsights) ...[
+                const SizedBox(height: 18),
 
-              // BUDGET MONITORING
+                // ==================================================
+                // BUDGET MONITORING
+                // ==================================================
+
               const _SectionHeading(
                 title: 'Budget monitoring',
                 subtitle: 'Average budget overrun by risk level',
               ),
+
               const SizedBox(height: 15),
 
               Container(
@@ -531,7 +750,9 @@ class _DashboardState extends State<Dashboard> {
                         ),
                       ],
                     ),
+
                     const SizedBox(height: 20),
+
                     SizedBox(
                       height: 220,
                       child: BarChart(
@@ -552,25 +773,33 @@ class _DashboardState extends State<Dashboard> {
                         ),
                       ),
                     ),
+
                     const SizedBox(height: 15),
+
                     const _RiskRow(
                       color: green,
                       title: 'Low risk',
                       value: '29.54%',
                     ),
+
                     const SizedBox(height: 12),
+
                     const _RiskRow(
                       color: orange,
                       title: 'Medium risk',
                       value: '39.68%',
                     ),
+
                     const SizedBox(height: 12),
+
                     const _RiskRow(
                       color: red,
                       title: 'High risk',
                       value: '44.30%',
                     ),
+
                     const SizedBox(height: 14),
+
                     const Text(
                       'Historical dataset averages. These are not actual measurements from the latest project.',
                       style: TextStyle(
@@ -585,11 +814,15 @@ class _DashboardState extends State<Dashboard> {
 
               const SizedBox(height: 28),
 
+              // ==================================================
               // SCHEDULE MONITORING
+              // ==================================================
+
               const _SectionHeading(
                 title: 'Schedule monitoring',
                 subtitle: 'Average project delay by risk level',
               ),
+
               const SizedBox(height: 15),
 
               Container(
@@ -619,7 +852,9 @@ class _DashboardState extends State<Dashboard> {
                         ),
                       ],
                     ),
+
                     const SizedBox(height: 20),
+
                     SizedBox(
                       height: 220,
                       child: BarChart(
@@ -640,25 +875,33 @@ class _DashboardState extends State<Dashboard> {
                         ),
                       ),
                     ),
+
                     const SizedBox(height: 15),
+
                     const _RiskRow(
                       color: green,
                       title: 'Low risk',
                       value: '18.40 days',
                     ),
+
                     const SizedBox(height: 12),
+
                     const _RiskRow(
                       color: orange,
                       title: 'Medium risk',
                       value: '48.22 days',
                     ),
+
                     const SizedBox(height: 12),
+
                     const _RiskRow(
                       color: red,
                       title: 'High risk',
                       value: '84.01 days',
                     ),
+
                     const SizedBox(height: 14),
+
                     const Text(
                       'Historical dataset averages. Actual project delays are not collected by the current form.',
                       style: TextStyle(
@@ -673,11 +916,15 @@ class _DashboardState extends State<Dashboard> {
 
               const SizedBox(height: 28),
 
+              // ==================================================
               // QUALITY MONITORING
+              // ==================================================
+
               const _SectionHeading(
                 title: 'Quality monitoring',
                 subtitle: 'Average quality score by risk level',
               ),
+
               const SizedBox(height: 15),
 
               Container(
@@ -707,7 +954,9 @@ class _DashboardState extends State<Dashboard> {
                         ),
                       ],
                     ),
+
                     const SizedBox(height: 20),
+
                     SizedBox(
                       height: 220,
                       child: BarChart(
@@ -728,25 +977,33 @@ class _DashboardState extends State<Dashboard> {
                         ),
                       ),
                     ),
+
                     const SizedBox(height: 15),
+
                     const _RiskRow(
                       color: green,
                       title: 'Low risk',
                       value: '4.57 / 5',
                     ),
+
                     const SizedBox(height: 12),
+
                     const _RiskRow(
                       color: orange,
                       title: 'Medium risk',
                       value: '4.22 / 5',
                     ),
+
                     const SizedBox(height: 12),
+
                     const _RiskRow(
                       color: red,
                       title: 'High risk',
                       value: '4.03 / 5',
                     ),
+
                     const SizedBox(height: 14),
+
                     const Text(
                       'Historical dataset averages. Quality scores are not collected by the current project form.',
                       style: TextStyle(
@@ -759,13 +1016,18 @@ class _DashboardState extends State<Dashboard> {
                 ),
               ),
 
+              ],
               const SizedBox(height: 28),
 
+              // ==================================================
               // PERFORMANCE MONITORING
+              // ==================================================
+
               const _SectionHeading(
                 title: 'Performance monitoring',
                 subtitle: 'Key project control parameters',
               ),
+
               const SizedBox(height: 15),
 
               Row(
@@ -816,11 +1078,15 @@ class _DashboardState extends State<Dashboard> {
 
               const SizedBox(height: 28),
 
+              // ==================================================
               // RISK INTELLIGENCE
+              // ==================================================
+
               const _SectionHeading(
                 title: 'Risk intelligence',
                 subtitle: 'Factors that need attention',
               ),
+
               const SizedBox(height: 15),
 
               Container(
@@ -833,14 +1099,22 @@ class _DashboardState extends State<Dashboard> {
                       detail: 'Technical complexity can increase risk',
                       color: orange,
                     ),
-                    Divider(height: 1, indent: 17, endIndent: 17),
+                    Divider(
+                      height: 1,
+                      indent: 17,
+                      endIndent: 17,
+                    ),
                     _SignalRow(
                       icon: Icons.people_outline,
                       title: 'Team experience',
                       detail: 'Review experience and resource allocation',
                       color: blue,
                     ),
-                    Divider(height: 1, indent: 17, endIndent: 17),
+                    Divider(
+                      height: 1,
+                      indent: 17,
+                      endIndent: 17,
+                    ),
                     _SignalRow(
                       icon: Icons.track_changes_outlined,
                       title: 'Risk mitigation',
@@ -853,7 +1127,10 @@ class _DashboardState extends State<Dashboard> {
 
               const SizedBox(height: 25),
 
+              // ==================================================
               // FOOTER
+              // ==================================================
+
               Center(
                 child: Column(
                   children: [
@@ -867,12 +1144,22 @@ class _DashboardState extends State<Dashboard> {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Text(
+                    const Text(
                       'Intelligent Project Risk Prediction & Management',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: muted,
                         fontSize: 10,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    const Text(
+                      'DEPT OF CSE[AI&ML], DR TTIT KGF',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: muted,
+                        fontSize: 9,
+                        letterSpacing: 0.5,
                       ),
                     ),
                   ],
@@ -884,9 +1171,48 @@ class _DashboardState extends State<Dashboard> {
       ),
     );
   }
+
+  // ==========================================================
+  // LOGOUT CONFIRMATION
+  // ==========================================================
+
+  Future<void> _confirmLogout() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Logout'),
+          content: const Text(
+            'Are you sure you want to log out of ProjectShield?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: navy,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Logout'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true && mounted) {
+      widget.onLogout();
+    }
+  }
 }
 
+// ============================================================
 // COMMON CHART TITLES
+// ============================================================
+
 FlTitlesData _chartTitles({
   required double interval,
   required String suffix,
@@ -943,7 +1269,10 @@ FlTitlesData _chartTitles({
   );
 }
 
+// ============================================================
 // COMMON BAR GROUP
+// ============================================================
+
 BarChartGroupData _barGroup(
   int x,
   double value,
@@ -962,7 +1291,10 @@ BarChartGroupData _barGroup(
   );
 }
 
+// ============================================================
 // PANEL STYLE
+// ============================================================
+
 BoxDecoration _panelStyle() {
   return BoxDecoration(
     color: Colors.white,
@@ -973,7 +1305,10 @@ BoxDecoration _panelStyle() {
   );
 }
 
+// ============================================================
 // HERO METRIC
+// ============================================================
+
 class _HeroMetric extends StatelessWidget {
   final String value;
   final String label;
@@ -1009,7 +1344,10 @@ class _HeroMetric extends StatelessWidget {
   }
 }
 
+// ============================================================
 // SECTION HEADING
+// ============================================================
+
 class _SectionHeading extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -1045,7 +1383,10 @@ class _SectionHeading extends StatelessWidget {
   }
 }
 
+// ============================================================
 // RISK ROW
+// ============================================================
+
 class _RiskRow extends StatelessWidget {
   final Color color;
   final String title;
@@ -1092,7 +1433,10 @@ class _RiskRow extends StatelessWidget {
   }
 }
 
+// ============================================================
 // METRIC CARD
+// ============================================================
+
 class _MetricCard extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -1138,7 +1482,10 @@ class _MetricCard extends StatelessWidget {
   }
 }
 
+// ============================================================
 // RISK SIGNAL ROW
+// ============================================================
+
 class _SignalRow extends StatelessWidget {
   final IconData icon;
   final String title;
