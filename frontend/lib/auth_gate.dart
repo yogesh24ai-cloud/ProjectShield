@@ -133,6 +133,7 @@ class _AuthGateState extends State<AuthGate> {
       return PersonalProfileScreen(
         user: _user!,
         onSaved: _handleProfileSaved,
+        onLogout: _handleLogout,
       );
     }
 
