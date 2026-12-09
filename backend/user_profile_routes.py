@@ -132,10 +132,12 @@ def save_user_profile():
         return jsonify({"status": "error", "message": "Please enter your college name (up to 160 characters)."}), 400
     if not isinstance(experience, bool):
         return jsonify({"status": "error", "message": "Please tell us whether you have worked on projects before."}), 400
-    if not isinstance(skills, list) or len(skills) > len(allowed_skills) or len(skills) != len(set(skills)) if all(isinstance(skill, str) for skill in skills) else not isinstance(skills, list):
+    if not isinstance(skills, list) or len(skills) > len(allowed_skills):
         return jsonify({"status": "error", "message": "Please select valid skills."}), 400
     if any(not isinstance(skill, str) or skill not in allowed_skills for skill in skills):
         return jsonify({"status": "error", "message": "One or more selected skills are invalid."}), 400
+    if len(skills) != len(set(skills)):
+        return jsonify({"status": "error", "message": "Please do not select the same skill more than once."}), 400
     if not isinstance(role, str) or role not in allowed_roles:
         return jsonify({"status": "error", "message": "Please select your preferred project role."}), 400
 
