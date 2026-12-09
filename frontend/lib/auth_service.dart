@@ -119,6 +119,56 @@ class AuthService {
     }
   }
 
+  static Future<Map<String, dynamic>> getUserProfile() async {
+    final token = await getToken();
+    if (token == null || token.isEmpty) {
+      throw Exception('Please sign in again to load your profile.');
+    }
+    final response = await http.get(
+      Uri.parse('$baseUrl/auth/profile'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 25));
+    final data = _decodeResponse(response);
+    if (response.statusCode == 200 && data['status'] == 'success') {
+      return Map<String, dynamic>.from(data['profile']);
+    }
+    throw Exception(data['message'] ?? 'Unable to load your profile.');
+  }
+
+  static Future<Map<String, dynamic>> saveUserProfile({
+    required String course,
+    required String studyYear,
+    required String college,
+    required bool hasProjectExperience,
+    required List<String> skills,
+    required String preferredProjectRole,
+  }) async {
+    final token = await getToken();
+    if (token == null || token.isEmpty) {
+      throw Exception('Please sign in again to save your profile.');
+    }
+    final response = await http.put(
+      Uri.parse('$baseUrl/auth/profile'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({
+        'course': course,
+        'study_year': studyYear,
+        'college': college.trim(),
+        'has_project_experience': hasProjectExperience,
+        'skills': skills,
+        'preferred_project_role': preferredProjectRole,
+      }),
+    ).timeout(const Duration(seconds: 30));
+    final data = _decodeResponse(response);
+    if (response.statusCode == 200 && data['status'] == 'success') {
+      return Map<String, dynamic>.from(data['profile']);
+    }
+    throw Exception(data['message'] ?? 'Unable to save your profile.');
+  }
+
   static Future<String?> getToken() async {
     return _storage.read(key: _tokenKey);
   }
