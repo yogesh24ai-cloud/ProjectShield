@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'auth_service.dart';
 import 'login_screen.dart';
-import 'main.dart';
+import 'dashboard_screen.dart';
 import 'personal_profile_screen.dart';
 
 class AuthGate extends StatefulWidget {
