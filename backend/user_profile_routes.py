@@ -78,6 +78,7 @@ def _profile_from_row(row):
 @user_profile_bp.route("/auth/profile", methods=["GET"])
 @token_required
 def get_user_profile():
+    ensure_user_profile_schema()
     connection = get_connection()
     try:
         row = connection.execute(
@@ -99,6 +100,7 @@ def get_user_profile():
 @user_profile_bp.route("/auth/profile", methods=["PUT"])
 @token_required
 def save_user_profile():
+    ensure_user_profile_schema()
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         return jsonify({"status": "error", "message": "Please provide valid JSON data."}), 400
