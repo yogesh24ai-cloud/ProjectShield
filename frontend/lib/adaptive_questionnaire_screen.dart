@@ -482,7 +482,7 @@ class _AdaptiveQuestionnaireScreenState
             if (question['type'] == 'choice' &&
                 question['options'] is List) ...[
               DropdownButtonFormField<String>(
-                value: (question['options'] as List)
+                initialValue: (question['options'] as List)
                         .map((option) => option.toString())
                         .contains(controller.text)
                     ? controller.text
