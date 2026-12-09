@@ -91,18 +91,6 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
         foregroundColor: _profileNavy,
         elevation: 0,
         title: const Text('Your personal profile', style: TextStyle(fontWeight: FontWeight.bold)),
-        actions: [
-          TextButton(
-            onPressed: _saving ? null : () async {
-              await AuthService.logout();
-              if (context.mounted) Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(builder: (_) => const _ProfileSignOutScreen()),
-                (_) => false,
-              );
-            },
-            child: const Text('Sign out'),
-          ),
-        ],
       ),
       body: SafeArea(
         child: Form(
@@ -263,11 +251,3 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
   );
 }
 
-class _ProfileSignOutScreen extends StatelessWidget {
-  const _ProfileSignOutScreen();
-
-  @override
-  Widget build(BuildContext context) => const Scaffold(
-    body: Center(child: Text('You have signed out. Reopen ProjectShield to sign in.')),
-  );
-}
