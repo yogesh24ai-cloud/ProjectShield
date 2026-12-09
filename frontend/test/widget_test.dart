@@ -3,7 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:frontend/main.dart';
+import 'package:frontend/dashboard_screen.dart';
 import 'package:frontend/project_workspace_screen.dart';
+
+void _noop() {}
 
 void main() {
   testWidgets('ProjectShield app builds', (WidgetTester tester) async {
@@ -21,6 +24,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ProjectShieldApp), findsOneWidget);
+  });
+
+  testWidgets('modern dashboard renders within a phone viewport', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Dashboard(
+          user: {'full_name': 'Test Student', 'email': 'student@example.test'},
+          onLogout: _noop,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Good to see you, Test.'), findsOneWidget);
+    expect(find.text('Risk insights'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('workspace explains load failures and offers retry', (
