@@ -71,8 +71,19 @@ class ProjectShieldApp extends StatelessWidget {
         scaffoldBackgroundColor: background,
         fontFamily: 'Roboto',
         colorScheme: ColorScheme.fromSeed(
-          seedColor: navy,
-          primary: navy,
+          seedColor: const Color(0xFF3978F6),
+          primary: const Color(0xFF3978F6),
+          secondary: const Color(0xFF8B5CF6),
+          surface: const Color(0xFFF7F8FC),
+        ),
+        cardTheme: CardThemeData(
+          color: Colors.white,
+          elevation: 2,
+          shadowColor: const Color(0xFF18264A).withValues(alpha: 0.07),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: Color(0xFFE9EDF5)),
+          ),
         ),
       ),
       localizationsDelegates: const [
@@ -412,8 +423,23 @@ class _DashboardState extends State<Dashboard> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(21),
                 decoration: BoxDecoration(
-                  color: navy,
-                  borderRadius: BorderRadius.circular(19),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF111B36),
+                      Color(0xFF243B78),
+                      Color(0xFF3546A5),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF263B82).withValues(alpha: 0.20),
+                      blurRadius: 24,
+                      offset: const Offset(0, 12),
+                    ),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
