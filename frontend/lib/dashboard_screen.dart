@@ -114,7 +114,7 @@ class _DashboardState extends State<Dashboard> {
                 const SizedBox(height: 34),
                 const Text('YOUR PROJECT COMMAND CENTRE', style: TextStyle(color: _blue, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2)),
                 const SizedBox(height: 10),
-                Text('Good to see you, ${_firstName}.', style: const TextStyle(color: _white, fontSize: 27, height: 1.15, fontWeight: FontWeight.w800)),
+                Text('Good to see you, $_firstName.', style: const TextStyle(color: _white, fontSize: 27, height: 1.15, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),
                 const Text('Plan clearly. Spot risks early. Deliver with confidence.', style: TextStyle(color: _muted, fontSize: 13, height: 1.5)),
                 const SizedBox(height: 25),
@@ -128,7 +128,7 @@ class _DashboardState extends State<Dashboard> {
                 const SizedBox(height: 27),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                   const Text('Risk insights', style: TextStyle(color: _white, fontSize: 18, fontWeight: FontWeight.bold)),
-                  Text('${_total} analyses', style: const TextStyle(color: _muted, fontSize: 11)),
+                  Text('$_total analyses', style: const TextStyle(color: _muted, fontSize: 11)),
                 ]),
                 const SizedBox(height: 12),
                 _riskPanel(),
