@@ -144,142 +144,158 @@ def detect_domain(profile):
 # =========================================================
 
 def build_questions(profile, answers):
+    """Return a beginner-friendly 16-question questionnaire.
+
+    The question count and IDs stay stable so saved responses remain compatible.
+    A few prompts adapt to the detected project domain without changing ML inputs.
+    """
     domain = detect_domain(profile)
+    project_type = str(profile.get("project_type", "")).lower()
+
+    hardware = any(word in f"{domain} {project_type}" for word in ("hardware", "iot", "embedded"))
+    research = any(word in f"{domain} {project_type}" for word in ("research", "academic"))
+    software = not hardware and not research
 
     questions = [
         {
-            "id": "project_problem",
-            "text": "What specific problem will your project solve?",
-            "category": "Project Understanding",
+            "id": "project_name",
+            "text": "What is your project name?",
+            "category": "Basic Project Details",
             "type": "text",
             "required": True,
         },
         {
-            "id": "target_users",
-            "text": "Who will use this project?",
-            "category": "Project Understanding",
+            "id": "project_kind",
+            "text": "What type of project are you doing?",
+            "category": "Basic Project Details",
+            "type": "choice",
+            "options": ["Software", "Hardware", "Research", "Other"],
+            "required": True,
+        },
+        {
+            "id": "project_about",
+            "text": "What is your project about?",
+            "category": "Basic Project Details",
             "type": "text",
             "required": True,
         },
         {
-            "id": "core_features",
-            "text": "What are the main features your project must provide?",
-            "category": "Requirements",
+            "id": "project_goal",
+            "text": "What is the main goal of your project?",
+            "category": "Basic Project Details",
             "type": "text",
             "required": True,
         },
         {
-            "id": "technology_stack",
-            "text": "Which programming languages, frameworks or tools will you use?",
-            "category": "Technology",
-            "type": "text",
+            "id": "team_size",
+            "text": "How many people are working on this project?",
+            "category": "Basic Project Details",
+            "type": "number",
             "required": True,
         },
         {
-            "id": "data_availability",
-            "text": "Does your project depend on data? If yes, where will the data come from?",
-            "category": "Resources",
-            "type": "text",
+            "id": "planned_duration",
+            "text": "How long do you think it will take to complete your project?",
+            "category": "Project Planning",
+            "type": "choice",
+            "options": ["1–3 months", "3–6 months", "6–12 months", "More than a year"],
             "required": True,
         },
         {
-            "id": "testing_plan",
-            "text": "How will you test whether the project works correctly?",
-            "category": "Testing",
-            "type": "text",
+            "id": "steps_planned",
+            "text": "Have you planned the steps needed to complete the project?",
+            "category": "Project Planning",
+            "type": "choice",
+            "options": ["Yes", "Partly", "No"],
             "required": True,
         },
         {
-            "id": "deployment_plan",
-            "text": "Where or how do you plan to deploy or demonstrate the project?",
-            "category": "Deployment",
-            "type": "text",
+            "id": "resources_available",
+            "text": (
+                "Do you have the tools, software or equipment needed?"
+                if software else
+                "Do you have the components, equipment or resources needed?"
+                if hardware else
+                "Do you have access to the information and resources needed?"
+            ),
+            "category": "Project Planning",
+            "type": "choice",
+            "options": ["Yes", "Partly", "No"],
+            "required": True,
+        },
+        {
+            "id": "team_roles_clear",
+            "text": "Does everyone in your team know what they need to do?",
+            "category": "Project Planning",
+            "type": "choice",
+            "options": ["Yes", "Partly", "No"],
+            "required": True,
+        },
+        {
+            "id": "completion_confidence",
+            "text": "How confident are you about completing this project?",
+            "category": "Possible Difficulties",
+            "type": "choice",
+            "options": ["Very confident", "Somewhat confident", "Not confident"],
+            "required": True,
+        },
+        {
+            "id": "technical_difficulties",
+            "text": (
+                "Do you think you might face programming or software difficulties?"
+                if software else
+                "Do you think you might face hardware or equipment difficulties?"
+                if hardware else
+                "Do you think you might face research or information-gathering difficulties?"
+            ),
+            "category": "Possible Difficulties",
+            "type": "choice",
+            "options": ["Yes", "Maybe", "No"],
+            "required": True,
+        },
+        {
+            "id": "external_dependencies",
+            "text": "Is your project dependent on anything outside your team's control?",
+            "category": "Possible Difficulties",
+            "type": "choice",
+            "options": ["Yes", "Maybe", "No"],
+            "required": True,
+        },
+        {
+            "id": "requirements_change",
+            "text": "Do you think your project requirements might change later?",
+            "category": "Possible Difficulties",
+            "type": "choice",
+            "options": ["Yes", "Maybe", "No"],
+            "required": True,
+        },
+        {
+            "id": "team_time",
+            "text": "Does your team have enough time to complete the project?",
+            "category": "Possible Difficulties",
+            "type": "choice",
+            "options": ["Yes", "Maybe", "No"],
+            "required": True,
+        },
+        {
+            "id": "team_communication",
+            "text": "Does your team communicate regularly?",
+            "category": "Team Coordination",
+            "type": "choice",
+            "options": ["Yes", "Sometimes", "No"],
+            "required": True,
+        },
+        {
+            "id": "tasks_on_time",
+            "text": "Can your team members complete their assigned work on time?",
+            "category": "Team Coordination",
+            "type": "choice",
+            "options": ["Yes", "Sometimes", "No"],
             "required": True,
         },
     ]
 
-    domain_questions = {
-        "Healthcare": [
-            ("patient_data", "Will the project use real patient data, sample data or synthetic data?", "Data and Privacy"),
-            ("privacy_protection", "How will sensitive health information be protected?", "Security"),
-            ("clinical_validation", "How will the results be checked or validated by a qualified person?", "Validation"),
-        ],
-        "AI/ML": [
-            ("ml_dataset", "Which dataset will be used to train or evaluate the model?", "AI and Data"),
-            ("ml_accuracy", "What evaluation measures will you use, such as accuracy, precision or recall?", "AI and Data"),
-            ("ml_validation", "How will you test the model on data it has not seen before?", "AI and Data"),
-        ],
-        "E-commerce": [
-            ("payment_method", "Will the system support online payments? Which payment method or gateway?", "Transactions"),
-            ("inventory_plan", "How will product stock and inventory be maintained?", "Operations"),
-            ("order_management", "How will customers track and manage their orders?", "Operations"),
-        ],
-        "IoT and Agriculture": [
-            ("sensor_details", "Which sensors or hardware components are required?", "Hardware"),
-            ("connectivity_plan", "How will the devices communicate with the application?", "Connectivity"),
-            ("field_testing", "Where and how will you test the system in real conditions?", "Testing"),
-        ],
-        "Education": [
-            ("user_roles", "Which roles are required, such as student, teacher or administrator?", "User Management"),
-            ("academic_records", "Which academic records or student information must be stored?", "Data Management"),
-            ("access_control", "How will access to student and staff information be controlled?", "Security"),
-        ],
-        "Finance": [
-            ("transaction_security", "How will financial transactions and account information be protected?", "Security"),
-            ("financial_validation", "How will calculations and financial records be verified?", "Validation"),
-            ("audit_records", "Will the system maintain transaction history or audit records?", "Compliance"),
-        ],
-        "Cybersecurity": [
-            ("threat_scope", "Which security threats or attacks will the project address?", "Security"),
-            ("security_testing", "How will you test the system's security effectiveness?", "Testing"),
-            ("incident_response", "What should the system do when it detects a possible threat?", "Response"),
-        ],
-        "Web and Software": [
-            ("authentication", "Will users need to register and log in?", "Security"),
-            ("database_plan", "What information will the application store in its database?", "Data Management"),
-            ("user_load", "How many users do you expect to use the system?", "Performance"),
-        ],
-    }
-
-    for question_id, text, category in domain_questions.get(domain, []):
-        questions.append({
-            "id": question_id,
-            "text": text,
-            "category": category,
-            "type": "text",
-            "required": True,
-        })
-
-    # Conditional follow-up questions based on earlier answers.
-    payment_answer = str(answers.get("payment_method", "")).lower()
-    payment_is_declined = payment_answer.strip().startswith(
-        ("no", "none", "not required", "not needed", "not applicable", "false")
-    )
-
-    if payment_answer.strip() and not payment_is_declined:
-        questions.append({
-            "id": "payment_security",
-            "text": "How will payment information and payment failures be handled?",
-            "category": "Security",
-            "type": "text",
-            "required": True,
-        })
-
-    data_answer = str(
-        answers.get("data_availability", "")
-    ).lower()
-
-    if any(word in data_answer for word in ["not available", "no dataset", "need to collect"]):
-        questions.append({
-            "id": "data_collection_plan",
-            "text": "How will you collect, create or obtain the required data?",
-            "category": "Resources",
-            "type": "text",
-            "required": True,
-        })
-
     return domain, questions
-
 
 # =========================================================
 # 1. GET PROJECT PROFILE
