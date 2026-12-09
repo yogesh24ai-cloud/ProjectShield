@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:frontend/main.dart';
+import 'package:frontend/main.dart' show ProjectShieldApp;
 import 'package:frontend/dashboard_screen.dart';
 import 'package:frontend/project_workspace_screen.dart';
 
