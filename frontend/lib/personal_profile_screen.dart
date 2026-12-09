@@ -9,11 +9,13 @@ const _profileBlue = Color(0xFF4169A8);
 class PersonalProfileScreen extends StatefulWidget {
   final Map<String, dynamic> user;
   final ValueChanged<Map<String, dynamic>> onSaved;
+  final VoidCallback onLogout;
 
   const PersonalProfileScreen({
     super.key,
     required this.user,
     required this.onSaved,
+    required this.onLogout,
   });
 
   @override
@@ -91,6 +93,12 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
         foregroundColor: _profileNavy,
         elevation: 0,
         title: const Text('Your personal profile', style: TextStyle(fontWeight: FontWeight.bold)),
+        actions: [
+          TextButton(
+            onPressed: _saving ? null : widget.onLogout,
+            child: const Text('Sign out'),
+          ),
+        ],
       ),
       body: SafeArea(
         child: Form(
