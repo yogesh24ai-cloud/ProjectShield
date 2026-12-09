@@ -3,6 +3,7 @@ from backend.profile_routes import profile_bp
 from backend.database import init_db
 from backend.project_service import analyze_project
 from backend.auth_routes import auth_bp
+from backend.user_profile_routes import user_profile_bp, ensure_user_profile_schema
 from backend.project_routes import project_bp
 from backend.evaluation_routes import evaluation_bp
 from backend.notification_routes import notification_bp
@@ -19,8 +20,12 @@ app = Flask(__name__)
 # Initialize the database.
 init_db()
 
+# Initialize additive personal-profile columns for existing and new accounts.
+ensure_user_profile_schema()
+
 # Register application routes.
 app.register_blueprint(auth_bp)
+app.register_blueprint(user_profile_bp)
 app.register_blueprint(profile_bp)
 app.register_blueprint(project_bp)
 app.register_blueprint(evaluation_bp)
