@@ -479,25 +479,57 @@ class _AdaptiveQuestionnaireScreenState
               ),
             ),
             const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              enabled: !_saving,
-              minLines: 2,
-              maxLines: 5,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                hintText: 'Enter your answer here...',
-                filled: true,
-                fillColor: const Color(0xFFF8F9FB),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+            if (question['type'] == 'choice' &&
+                question['options'] is List) ...[
+              DropdownButtonFormField<String>(
+                value: (question['options'] as List)
+                        .map((option) => option.toString())
+                        .contains(controller.text)
+                    ? controller.text
+                    : null,
+                decoration: InputDecoration(
+                  hintText: 'Choose an answer',
+                  filled: true,
+                  fillColor: const Color(0xFFF8F9FB),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(color: Colors.grey.shade300),
+                items: (question['options'] as List)
+                    .map((option) => DropdownMenuItem<String>(
+                          value: option.toString(),
+                          child: Text(option.toString()),
+                        ))
+                    .toList(),
+                onChanged: _saving
+                    ? null
+                    : (value) => controller.text = value ?? '',
+              ),
+            ] else
+              TextField(
+                controller: controller,
+                enabled: !_saving,
+                keyboardType: question['type'] == 'number'
+                    ? TextInputType.number
+                    : TextInputType.multiline,
+                minLines: question['type'] == 'number' ? 1 : 2,
+                maxLines: question['type'] == 'number' ? 1 : 5,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  hintText: question['type'] == 'number'
+                      ? 'Enter a number'
+                      : 'Enter your answer here...',
+                  filled: true,
+                  fillColor: const Color(0xFFF8F9FB),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(color: Colors.grey.shade300),
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -547,7 +579,7 @@ class _AdaptiveQuestionnaireScreenState
         _buildCompletenessCard(),
         const SizedBox(height: 18),
         const Text(
-          'Project Questions',
+          '16 Simple Project Questions',
           style: TextStyle(
             color: navy,
             fontSize: 18,
@@ -556,7 +588,7 @@ class _AdaptiveQuestionnaireScreenState
         ),
         const SizedBox(height: 5),
         Text(
-          'Answer these questions to help ProjectShield understand '
+          'Answer these simple questions to help ProjectShield understand '
           'your project requirements, resources and development plans.',
           style: TextStyle(color: Colors.grey.shade700, height: 1.4),
         ),
