@@ -1,0 +1,62 @@
+name: ProjectShield CI
+
+on:
+  push:
+    branches:
+      - implementation/modern-digital-onboarding
+  pull_request:
+    branches:
+      - main
+      - implementation/modern-digital-onboarding
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install backend dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+      - name: Run backend regression tests
+        run: |
+          python -m unittest discover -s tests -p "test_adaptive_questionnaire.py" -v
+          python -m unittest discover -s tests -p "test_*_api.py" -v
+
+  flutter-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.2"
+          channel: stable
+          cache: true
+      - name: Install Flutter packages
+        working-directory: frontend
+        run: flutter pub get
+      - name: Analyze Flutter code
+        working-directory: frontend
+        run: flutter analyze
+      - name: Run Flutter tests
+        working-directory: frontend
+        run: flutter test
+      - name: Build debug APK
+        working-directory: frontend
+        run: flutter build apk --debug
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: projectshield-debug-apk
+          path: frontend/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
