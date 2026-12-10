@@ -155,7 +155,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
     {
       'key': 'risk_mitigation_maturity_1_5',
       'label': 'Risk preparation (1–5)',
-      'help': 'How well prepared are you to prevent or handle project risks?',
+      'help': 'Rate your preparation: 1 = not prepared, 5 = very well prepared.',
       'hint': 'Enter a rating from 1 to 5',
       'step': 2,
       'number': true,
@@ -166,7 +166,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
     {
       'key': 'stakeholder_engagement_1_5',
       'label': 'Stakeholder involvement (1–5)',
-      'help': 'How actively do teachers, clients, or project supervisors participate?',
+      'help': 'Rate their involvement: 1 = rarely involved, 5 = actively involved.',
       'hint': 'Enter a rating from 1 to 5',
       'step': 2,
       'number': true,
@@ -187,7 +187,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
     {
       'key': 'data_quality_maturity_1_5',
       'label': 'Data readiness (1–5)',
-      'help': 'How reliable and organized is the data your project will use?',
+      'help': 'Rate data quality: 1 = unreliable or disorganized, 5 = reliable and well organized.',
       'hint': 'Enter a rating from 1 to 5',
       'step': 2,
       'number': true,
@@ -198,7 +198,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
     {
       'key': 'security_requirements_level_1_5',
       'label': 'Security requirements (1–5)',
-      'help': 'How demanding are the security requirements for your project?',
+      'help': 'Rate security needs: 1 = basic protection, 5 = very strict protection.',
       'hint': 'Enter a rating from 1 to 5',
       'step': 2,
       'number': true,
@@ -210,7 +210,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
       'key': 'governance_maturity_1_5',
       'label': 'Project management readiness (1–5)',
       'help':
-          'How well organized are the project rules, reviews, and approvals?',
+          'Rate project organization: 1 = no clear process, 5 = clear and well-managed processes.',
       'hint': 'Enter a rating from 1 to 5',
       'step': 2,
       'number': true,
