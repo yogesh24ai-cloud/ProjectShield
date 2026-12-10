@@ -21,6 +21,7 @@ class _AdaptiveQuestionnaireScreenState
 
   bool _loading = true;
   bool _saving = false;
+  int _currentQuestionIndex = 0;
 
   String? _error;
   String _domain = 'Detecting project domain...';
@@ -536,6 +537,27 @@ class _AdaptiveQuestionnaireScreenState
     );
   }
 
+  bool _validateCurrentQuestion() {
+    if (_questions.isEmpty ||
+        _currentQuestionIndex >= _questions.length) {
+      return true;
+    }
+
+    final question = _asMap(_questions[_currentQuestionIndex]);
+    final id = (question['id'] ?? '').toString();
+    final answer = _controllers[id]?.text.trim() ?? '';
+
+    if (question['required'] == true && answer.isEmpty) {
+      _message(
+        'Please answer this question before continuing.',
+        error: true,
+      );
+      return false;
+    }
+
+    return true;
+  }
+
   Widget _buildContent() {
     if (_questions.isEmpty) {
       return Column(
@@ -573,13 +595,17 @@ class _AdaptiveQuestionnaireScreenState
       );
     }
 
+    final questionCount = _questions.length;
+    final isLastQuestion = _currentQuestionIndex == questionCount - 1;
+    final progress = (_currentQuestionIndex + 1) / questionCount;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildCompletenessCard(),
         const SizedBox(height: 18),
         const Text(
-          '16 Simple Project Questions',
+          'Project Questions',
           style: TextStyle(
             color: navy,
             fontSize: 18,
@@ -588,39 +614,91 @@ class _AdaptiveQuestionnaireScreenState
         ),
         const SizedBox(height: 5),
         Text(
-          'Answer these simple questions to help ProjectShield understand '
-          'your project requirements, resources and development plans.',
+          'Questions are selected for your project domain. Take them one '
+          'at a time; your previous answers stay saved on this screen.',
           style: TextStyle(color: Colors.grey.shade700, height: 1.4),
         ),
-        const SizedBox(height: 14),
-        ...List.generate(
-          _questions.length,
-          (index) => _buildQuestionCard(_questions[index], index),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'QUESTION ${_currentQuestionIndex + 1} OF $questionCount',
+              style: const TextStyle(
+                color: navy,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+                letterSpacing: 0.7,
+              ),
+            ),
+            Text(
+              '${(progress * 100).round()}% complete',
+              style: TextStyle(
+                color: Colors.grey.shade700,
+                fontSize: 12,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            onPressed: _saving ? null : _saveAnswers,
-            icon: _saving
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : const Icon(Icons.save_outlined),
-            label: Text(
-              _saving ? 'Saving Answers...' : 'Save Questionnaire Answers',
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: navy,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 15),
-            ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: 8,
+            backgroundColor: Colors.grey.shade200,
+            color: blue,
           ),
+        ),
+        const SizedBox(height: 14),
+        _buildQuestionCard(
+          _questions[_currentQuestionIndex],
+          _currentQuestionIndex,
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            if (_currentQuestionIndex > 0)
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _saving
+                      ? null
+                      : () => setState(() => _currentQuestionIndex--),
+                  icon: const Icon(Icons.arrow_back),
+                  label: const Text('Back'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: navy,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                ),
+              ),
+            if (_currentQuestionIndex > 0) const SizedBox(width: 10),
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: _saving
+                    ? null
+                    : () {
+                        if (!_validateCurrentQuestion()) return;
+                        if (!isLastQuestion) {
+                          setState(() => _currentQuestionIndex++);
+                        } else {
+                          _saveAnswers();
+                        }
+                      },
+                icon: Icon(
+                  isLastQuestion ? Icons.save_outlined : Icons.arrow_forward,
+                ),
+                label: Text(
+                  isLastQuestion ? 'Save All Answers' : 'Next Question',
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: navy,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 10),
         SizedBox(
