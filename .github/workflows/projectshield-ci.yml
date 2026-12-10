@@ -60,3 +60,26 @@ jobs:
           path: frontend/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+  package-netlify-download:
+    needs: flutter-checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Download tested debug APK
+        uses: actions/download-artifact@v4
+        with:
+          name: projectshield-debug-apk
+          path: netlify-site
+      - name: Prepare Netlify static site
+        run: |
+          mv netlify-site/app-debug.apk netlify-site/ProjectShield-debug.apk
+          cp frontend/assets/projectshield_mark.png netlify-site/projectshield_mark.png
+      - name: Upload Netlify-ready site bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: projectshield-netlify-site
+          path: netlify-site/
+          if-no-files-found: error
+          retention-days: 14
