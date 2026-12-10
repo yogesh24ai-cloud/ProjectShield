@@ -29,6 +29,8 @@ class _ProjectProfileScreenState extends State<ProjectProfileScreen> {
   final _risksController = TextEditingController();
   final _outcomesController = TextEditingController();
 
+  int _currentStep = 0;
+
   bool _loading = true;
   bool _saving = false;
   String? _error;
@@ -354,166 +356,242 @@ class _ProjectProfileScreenState extends State<ProjectProfileScreen> {
     );
   }
 
+  Widget _buildStepContent() {
+    switch (_currentStep) {
+      case 0:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _sectionHeading(
+              'Question 1 of 8 · Project idea',
+              'In a few sentences, what are you planning to build?',
+            ),
+            _textField(
+              controller: _ideaController,
+              label: 'Project Idea',
+              hint: 'Explain your project idea.',
+              lines: 4,
+              required: true,
+            ),
+          ],
+        );
+      case 1:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _sectionHeading(
+              'Question 2 of 8 · Project domain',
+              'Which field will your project be used in?',
+            ),
+            _textField(
+              controller: _domainController,
+              label: 'Project Domain',
+              hint: 'Example: Education, Healthcare, Finance',
+              required: true,
+            ),
+          ],
+        );
+      case 2:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _sectionHeading(
+              'Question 3 of 8 · Project type',
+              'What are you building: an app, website, hardware system, research project, etc.?',
+            ),
+            _textField(
+              controller: _typeController,
+              label: 'Project Type',
+              hint: 'Example: Software, Mobile, Data, Cloud',
+              required: true,
+            ),
+          ],
+        );
+      case 3:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _sectionHeading(
+              'Question 4 of 8 · Main objectives',
+              'What should your project achieve?',
+            ),
+            _textField(
+              controller: _objectivesController,
+              label: 'Project Objectives',
+              hint: 'Enter each objective on a separate line.',
+              lines: 4,
+            ),
+          ],
+        );
+      case 4:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _sectionHeading(
+              'Question 5 of 8 · Requirements',
+              'What important features or functions should it include?',
+            ),
+            _textField(
+              controller: _requirementsController,
+              label: 'Project Requirements',
+              hint: 'Enter functional and non-functional requirements.',
+              lines: 4,
+            ),
+          ],
+        );
+      case 5:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _sectionHeading(
+              'Question 6 of 8 · Resources',
+              'What people, tools, software, equipment or budget will you need?',
+            ),
+            _textField(
+              controller: _resourcesController,
+              label: 'Required Resources',
+              hint: 'Example: Team members, software, hardware, budget.',
+              lines: 3,
+            ),
+          ],
+        );
+      case 6:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _sectionHeading(
+              'Question 7 of 8 · Feasibility',
+              'Can your team complete this project with the time and resources available?',
+            ),
+            _textField(
+              controller: _feasibilityController,
+              label: 'Project Feasibility',
+              hint: 'Explain technical, financial and operational feasibility.',
+              lines: 4,
+            ),
+          ],
+        );
+      default:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _sectionHeading(
+              'Question 8 of 8 · Risks and expected results',
+              'What problems might occur, and what result do you expect at the end?',
+            ),
+            _textField(
+              controller: _risksController,
+              label: 'Potential Project Risks',
+              hint: 'Enter possible risks, one per line.',
+              lines: 4,
+            ),
+            _textField(
+              controller: _outcomesController,
+              label: 'Expected Outcomes',
+              hint: 'Describe the final results and deliverables.',
+              lines: 4,
+            ),
+          ],
+        );
+    }
+  }
+
   Widget _buildForm() {
+    final isLastStep = _currentStep == 7;
+
     return Form(
       key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildCompleteness(),
-
-          _sectionHeading(
-            'Question 1 of 8 · Project idea',
-            'In a few sentences, what are you planning to build?',
-          ),
-
-          _textField(
-            controller: _ideaController,
-            label: 'Project Idea',
-            hint: 'Explain your project idea.',
-            lines: 4,
-            required: true,
-          ),
-
-          _sectionHeading(
-            'Question 2 of 8 · Project domain',
-            'Which field will your project be used in?',
-          ),
-
-          _textField(
-            controller: _domainController,
-            label: 'Project Domain',
-            hint: 'Example: Education, Healthcare, Finance',
-            required: true,
-          ),
-
-          _sectionHeading(
-            'Question 3 of 8 · Project type',
-            'What are you building: an app, website, hardware system, research project, etc.?',
-          ),
-
-          _textField(
-            controller: _typeController,
-            label: 'Project Type',
-            hint: 'Example: Software, Mobile, Data, Cloud',
-            required: true,
-          ),
-
-          _sectionHeading(
-            'Question 4 of 8 · Main objectives',
-            'What should your project achieve?',
-          ),
-
-          _textField(
-            controller: _objectivesController,
-            label: 'Project Objectives',
-            hint: 'Enter each objective on a separate line.',
-            lines: 4,
-          ),
-
-          _sectionHeading(
-            'Question 5 of 8 · Requirements',
-            'What important features or functions should it include?',
-          ),
-
-          _textField(
-            controller: _requirementsController,
-            label: 'Project Requirements',
-            hint: 'Enter functional and non-functional requirements.',
-            lines: 4,
-          ),
-
-          _sectionHeading(
-            'Question 6 of 8 · Resources',
-            'What people, tools, software, equipment or budget will you need?',
-          ),
-
-          _textField(
-            controller: _resourcesController,
-            label: 'Required Resources',
-            hint: 'Example: Team members, software, hardware, budget.',
-            lines: 3,
-          ),
-
-          _sectionHeading(
-            'Question 7 of 8 · Feasibility',
-            'Can your team complete this project with the time and resources available?',
-          ),
-
-          _textField(
-            controller: _feasibilityController,
-            label: 'Project Feasibility',
-            hint: 'Explain technical, financial and operational feasibility.',
-            lines: 4,
-          ),
-
-          _sectionHeading(
-            'Question 8 of 8 · Risks and expected results',
-            'What problems might occur, and what result do you expect at the end?',
-          ),
-
-          _textField(
-            controller: _risksController,
-            label: 'Potential Project Risks',
-            hint: 'Enter possible risks, one per line.',
-            lines: 4,
-          ),
-
-          _textField(
-            controller: _outcomesController,
-            label: 'Expected Outcomes',
-            hint: 'Describe the final results and deliverables.',
-            lines: 4,
-          ),
-
-          const SizedBox(height: 18),
-
-          // Adaptive Questionnaire navigation button.
-          SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: OutlinedButton.icon(
-              onPressed: _saving ? null : _openAdaptiveQuestionnaire,
-              icon: const Icon(Icons.quiz_outlined),
-              label: const Text('Continue to Adaptive Questionnaire'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: navy,
-                side: const BorderSide(color: navy, width: 1.5),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+          const SizedBox(height: 20),
+          Row(
+            children: List.generate(8, (index) {
+              return Expanded(
+                child: Container(
+                  height: 6,
+                  margin: EdgeInsets.only(right: index == 7 ? 0 : 5),
+                  decoration: BoxDecoration(
+                    color: index <= _currentStep ? navy : Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
-              ),
-            ),
+              );
+            }),
           ),
-
           const SizedBox(height: 12),
-
-          SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: ElevatedButton.icon(
-              onPressed: _saving ? null : _saveProfile,
-              icon: _saving
-                  ? const SizedBox(
-                      height: 18,
-                      width: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Icon(Icons.save_outlined),
-              label: Text(_saving ? 'Saving...' : 'Save Project Profile'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: navy,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+          Text(
+            'STEP ${_currentStep + 1} OF 8',
+            style: const TextStyle(
+              color: navy,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1,
+            ),
+          ),
+          _buildStepContent(),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              if (_currentStep > 0)
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _saving
+                        ? null
+                        : () => setState(() => _currentStep--),
+                    icon: const Icon(Icons.arrow_back),
+                    label: const Text('Back'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: navy,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                  ),
+                ),
+              if (_currentStep > 0) const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: _saving
+                      ? null
+                      : () {
+                          if (!_formKey.currentState!.validate()) return;
+                          if (!isLastStep) {
+                            setState(() => _currentStep++);
+                          } else {
+                            _openAdaptiveQuestionnaire();
+                          }
+                        },
+                  icon: Icon(
+                    isLastStep ? Icons.quiz_outlined : Icons.arrow_forward,
+                  ),
+                  label: Text(
+                    isLastStep ? 'Continue to Questions' : 'Next',
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: navy,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (isLastStep) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: OutlinedButton.icon(
+                onPressed: _saving ? null : _saveProfile,
+                icon: const Icon(Icons.save_outlined),
+                label: const Text('Save Project Profile'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: navy,
+                  side: const BorderSide(color: navy),
                 ),
               ),
             ),
-          ),
-
+          ],
           const SizedBox(height: 30),
         ],
       ),
