@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071426">
-  <title>ProjectShield — Android test build</title>
+  <title>ProjectShield — Project Risk Management</title>
   <style>
     :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #071426; color: #f2f6ff; }
     * { box-sizing: border-box; }
@@ -27,14 +27,13 @@
       <img src="/projectshield_mark.png" alt="ProjectShield shield logo">
       <div><div class="eyebrow">PROJECT INTELLIGENCE SYSTEM</div><strong>PROJECTSHIELD</strong></div>
     </div>
-    <div class="eyebrow">ANDROID TEST BUILD</div>
+    <div class="eyebrow">PROJECT RISK MANAGEMENT PLATFORM</div>
     <h1>Plan clearly. Spot risks early.</h1>
-    <p>Download the latest automated Android test build for ProjectShield. This package is intended for development testing, not public production distribution.</p>
-    <a class="download" href="/ProjectShield-debug.apk" download>Download ProjectShield APK</a>
-    <p style="font-size:12px">After downloading, open the APK on your Android phone and allow installation from your browser or file manager when prompted.</p>
+    <p>ProjectShield helps student teams plan projects, identify risks early, coordinate tasks, monitor progress and prepare achievement reports.</p>
+    <div class="notice" style="border-color:#376b9c;background:#102d4b;color:#d8eaff"><strong>Deployment setup in progress</strong>The website is being prepared. The Android APK and live backend will be published here after their build and connection tests are complete.</div>
     <div class="notice">
-      <strong>Important — backend connection</strong>
-      This CI test APK is configured for <code>http://127.0.0.1:5001</code>. It only works when the ProjectShield backend is running on your computer and the phone is connected with USB port forwarding (<code>adb reverse tcp:5001 tcp:5001</code>). A public Netlify download page does not host the Flask API.
+      <strong>About this deployment</strong>
+      Netlify hosts this website only. ProjectShield API services are deployed separately and will be connected before the Android release is published.
     </div>
     <footer>DEPT OF CSE[AI&amp;ML], DR TTIT KGF · Development distribution</footer>
   </main>
