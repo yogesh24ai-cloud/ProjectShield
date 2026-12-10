@@ -363,8 +363,8 @@ class _ProjectProfileScreenState extends State<ProjectProfileScreen> {
           _buildCompleteness(),
 
           _sectionHeading(
-            'Project Basics',
-            'Describe what you are planning to build.',
+            'Question 1 of 8 · Project idea',
+            'In a few sentences, what are you planning to build?',
           ),
 
           _textField(
@@ -375,11 +375,21 @@ class _ProjectProfileScreenState extends State<ProjectProfileScreen> {
             required: true,
           ),
 
+          _sectionHeading(
+            'Question 2 of 8 · Project domain',
+            'Which field will your project be used in?',
+          ),
+
           _textField(
             controller: _domainController,
             label: 'Project Domain',
             hint: 'Example: Education, Healthcare, Finance',
             required: true,
+          ),
+
+          _sectionHeading(
+            'Question 3 of 8 · Project type',
+            'What are you building: an app, website, hardware system, research project, etc.?',
           ),
 
           _textField(
@@ -390,8 +400,8 @@ class _ProjectProfileScreenState extends State<ProjectProfileScreen> {
           ),
 
           _sectionHeading(
-            'Objectives and Requirements',
-            'Explain the purpose and expected functionality.',
+            'Question 4 of 8 · Main objectives',
+            'What should your project achieve?',
           ),
 
           _textField(
@@ -399,6 +409,11 @@ class _ProjectProfileScreenState extends State<ProjectProfileScreen> {
             label: 'Project Objectives',
             hint: 'Enter each objective on a separate line.',
             lines: 4,
+          ),
+
+          _sectionHeading(
+            'Question 5 of 8 · Requirements',
+            'What important features or functions should it include?',
           ),
 
           _textField(
@@ -409,8 +424,8 @@ class _ProjectProfileScreenState extends State<ProjectProfileScreen> {
           ),
 
           _sectionHeading(
-            'Resources and Feasibility',
-            'Describe what is needed to complete the project.',
+            'Question 6 of 8 · Resources',
+            'What people, tools, software, equipment or budget will you need?',
           ),
 
           _textField(
@@ -418,6 +433,11 @@ class _ProjectProfileScreenState extends State<ProjectProfileScreen> {
             label: 'Required Resources',
             hint: 'Example: Team members, software, hardware, budget.',
             lines: 3,
+          ),
+
+          _sectionHeading(
+            'Question 7 of 8 · Feasibility',
+            'Can your team complete this project with the time and resources available?',
           ),
 
           _textField(
@@ -428,8 +448,8 @@ class _ProjectProfileScreenState extends State<ProjectProfileScreen> {
           ),
 
           _sectionHeading(
-            'Risks and Expected Outcomes',
-            'Identify possible challenges and expected results.',
+            'Question 8 of 8 · Risks and expected results',
+            'What problems might occur, and what result do you expect at the end?',
           ),
 
           _textField(
