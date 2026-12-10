@@ -62,7 +62,7 @@ jobs:
           retention-days: 14
 
   package-netlify-download:
-    needs: flutter-checks
+    needs: [backend-tests, flutter-checks]
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
